@@ -2,6 +2,22 @@
 
 摄像头画面刷到 SPI 屏上，识别画面里最集中的红色目标，再用双环控制把目标拉回画面中心。手动模式下可以用旋转编码器改目标角，云台会平滑走过去。
 
+![ESP-IDF](https://img.shields.io/badge/ESP--IDF-5.x-blue?style=flat-square)
+![ESP32-S3](https://img.shields.io/badge/MCU-ESP32--S3-green?style=flat-square)
+![Control](https://img.shields.io/badge/control-dual--loop-orange?style=flat-square)
+![Servo](https://img.shields.io/badge/actuator-2--axis%20SG90-lightgrey?style=flat-square)
+
+```mermaid
+flowchart LR
+    CAM["摄像头<br/>DVP 并口"] --> DET["红色目标检测<br/>10×8 网格粗扫<br/>3×3 格内精算质心"]
+    DET --> OUT["视觉外环 12Hz<br/>像素偏差 → 角度增量<br/>死区 6px 限幅 8°"]
+    OUT --> TGT["目标角<br/>软限位夹紧"]
+    TGT --> IN["位置内环 100Hz<br/>限速 30°/s"]
+    IN --> SERVO["双轴舵机<br/>偏航 38 / 俯仰 48"]
+    SERVO --> CAM
+    DET --> HUD["HUD 叠加<br/>十字准星 + P/T 数字"]
+    HUD --> LCD["SPI 屏"]
+```
 ## 硬件
 
 ESP32-S3 核心板，不插小智底板（底板上的音频芯片、屏座、按键会占掉引脚）。外设是 DVP 摄像头、SPI LCD、两只 SG90 舵机组成的两轴云台、旋转编码器、一个轻触按键。
